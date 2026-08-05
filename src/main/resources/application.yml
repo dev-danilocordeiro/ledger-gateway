@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: ledger-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/ledger}
+
+gateway:
+  downstream:
+    core:
+      base-url: ${CORE_BASE_URL:http://localhost:8081}
+      connect-timeout: ${CORE_CONNECT_TIMEOUT:2s}
+      response-timeout: ${CORE_RESPONSE_TIMEOUT:3s}
+      time-limiter-timeout: ${CORE_RESPONSE_TIMEOUT:3s}
+      retry-max-attempts: ${CORE_RETRY_MAX_ATTEMPTS:3}
+      retry-wait-duration: ${CORE_RETRY_WAIT_DURATION:200ms}
+      circuit-breaker-failure-rate-threshold: ${CORE_CB_FAILURE_RATE_THRESHOLD:50}
+      circuit-breaker-sliding-window-size: ${CORE_CB_SLIDING_WINDOW_SIZE:10}
+      circuit-breaker-wait-duration-in-open-state: ${CORE_CB_WAIT_DURATION_OPEN:10s}
+      circuit-breaker-permitted-calls-in-half-open-state: ${CORE_CB_PERMITTED_CALLS_HALF_OPEN:3}
+    query:
+      base-url: ${QUERY_BASE_URL:http://localhost:8082}
+      connect-timeout: ${QUERY_CONNECT_TIMEOUT:2s}
+      response-timeout: ${QUERY_RESPONSE_TIMEOUT:3s}
+      time-limiter-timeout: ${QUERY_RESPONSE_TIMEOUT:3s}
+      retry-max-attempts: ${QUERY_RETRY_MAX_ATTEMPTS:3}
+      retry-wait-duration: ${QUERY_RETRY_WAIT_DURATION:200ms}
+      circuit-breaker-failure-rate-threshold: ${QUERY_CB_FAILURE_RATE_THRESHOLD:50}
+      circuit-breaker-sliding-window-size: ${QUERY_CB_SLIDING_WINDOW_SIZE:10}
+      circuit-breaker-wait-duration-in-open-state: ${QUERY_CB_WAIT_DURATION_OPEN:10s}
+      circuit-breaker-permitted-calls-in-half-open-state: ${QUERY_CB_PERMITTED_CALLS_HALF_OPEN:3}
+  rate-limit:
+    capacity: ${RATE_LIMIT_CAPACITY:100}
+    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    dev.danilocordeiro.gateway: ${LOG_LEVEL:INFO}

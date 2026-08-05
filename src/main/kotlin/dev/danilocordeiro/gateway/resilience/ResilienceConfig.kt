@@ -58,6 +58,11 @@ class ResilienceConfig(private val properties: GatewayProperties) {
         CircuitBreakerConfig.custom()
             .failureRateThreshold(service.circuitBreakerFailureRateThreshold)
             .slidingWindowSize(service.circuitBreakerSlidingWindowSize)
+            // resilience4j defaults minimumNumberOfCalls to 100 independently of the
+            // sliding window size, so without this the failure rate is never
+            // evaluated until 100 calls have happened, no matter how small the
+            // window is configured to be.
+            .minimumNumberOfCalls(service.circuitBreakerSlidingWindowSize)
             .waitDurationInOpenState(service.circuitBreakerWaitDurationInOpenState)
             .permittedNumberOfCallsInHalfOpenState(service.circuitBreakerPermittedCallsInHalfOpenState)
             .build()

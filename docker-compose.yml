@@ -1,0 +1,99 @@
+name: ledger-gateway
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+      # Fixed so the issuer claim in every token is http://keycloak:8080/realms/ledger
+      # regardless of which host/port a client used to reach this container — the
+      # gateway (inside the compose network) and a developer curling from the host
+      # through the published port both get tokens the gateway can validate. Must be
+      # a full URL: Keycloak 26's "Hostname v2" provider ignores the older separate
+      # KC_HOSTNAME_PORT/KC_HOSTNAME_STRICT_HTTPS options and reflects the caller's
+      # own port instead if only a bare hostname is given here.
+      KC_HOSTNAME: http://keycloak:8080
+    volumes:
+      - ./keycloak/ledger-realm.json:/opt/keycloak/data/import/ledger-realm.json:ro
+    ports:
+      - "8180:8080"
+    healthcheck:
+      # No shell tool ships wget/curl in this image either; bash's /dev/tcp is the one
+      # thing available everywhere to speak raw HTTP to the management health port.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/localhost/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          cat <&3 | grep -q '"status": "UP"'
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  core-stub:
+    image: wiremock/wiremock:latest
+    volumes:
+      - ./wiremock/core-stub:/home/wiremock:ro
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/__admin/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  query-stub:
+    image: wiremock/wiremock:latest
+    volumes:
+      - ./wiremock/query-stub:/home/wiremock:ro
+    ports:
+      - "8082:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/__admin/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      REDIS_HOST: redis
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/ledger
+      CORE_BASE_URL: http://core-stub:8080
+      QUERY_BASE_URL: http://query-stub:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      core-stub:
+        condition: service_healthy
+      query-stub:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/wget", "--spider", "-q", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/transactions"
+  },
+  "response": {
+    "status": 201,
+    "jsonBody": {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "status": "posted",
+      "replayed": false
+    },
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  }
+}

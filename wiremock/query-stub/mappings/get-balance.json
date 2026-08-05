@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/v1/accounts/.*/balance"
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": {
+      "accountId": "11111111-1111-1111-1111-111111111111",
+      "currency": "BRL",
+      "balanceMinorUnits": 100000
+    },
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  }
+}

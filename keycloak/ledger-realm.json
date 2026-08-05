@@ -1,0 +1,83 @@
+{
+  "realm": "ledger",
+  "enabled": true,
+  "sslRequired": "none",
+  "clientScopes": [
+    {
+      "name": "ledger:write",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true"
+      }
+    },
+    {
+      "name": "ledger:read",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true"
+      }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "ledger-writer-demo",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "defaultClientScopes": [
+        "ledger:write"
+      ]
+    },
+    {
+      "clientId": "ledger-reader-demo",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "defaultClientScopes": [
+        "ledger:read"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "demo-writer",
+      "enabled": true,
+      "email": "demo-writer@example.com",
+      "firstName": "Demo",
+      "lastName": "Writer",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-writer-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "demo-reader",
+      "enabled": true,
+      "email": "demo-reader@example.com",
+      "firstName": "Demo",
+      "lastName": "Reader",
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-reader-password",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

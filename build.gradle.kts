@@ -23,6 +23,13 @@ repositories {
 val resilience4jVersion = "2.3.0"
 val testcontainersVersion = "1.21.3"
 
+// Spring Boot's BOM pins org.testcontainers:testcontainers to an old release whose
+// bundled docker-java defaults to Docker API 1.32 and is rejected by newer daemons
+// (minimum 1.40). Setting this property, rather than just the dependency versions
+// above, is what makes the BOM also align the transitive docker-java-* modules —
+// pinning testcontainers/junit-jupiter alone leaves those on the BOM's old version.
+extra["testcontainers.version"] = testcontainersVersion
+
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springframework.boot:spring-boot-starter-data-redis-reactive")
@@ -62,4 +69,10 @@ kotlin {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	// Testcontainers 1.21.3 (the newest release available) bundles its own shaded
+	// copy of docker-java-core, whose version-negotiation bootstrap probe is fixed at
+	// its build time — bumping the external docker-java/testcontainers dependency
+	// versions above has no effect on it. This daemon's minimum supported API is
+	// higher than that probe's default, so it must be pinned explicitly.
+	systemProperty("api.version", System.getenv("DOCKER_API_VERSION") ?: "1.51")
 }

@@ -72,7 +72,13 @@ tasks.withType<Test> {
 	// Testcontainers 1.21.3 (the newest release available) bundles its own shaded
 	// copy of docker-java-core, whose version-negotiation bootstrap probe is fixed at
 	// its build time — bumping the external docker-java/testcontainers dependency
-	// versions above has no effect on it. This daemon's minimum supported API is
+	// versions above has no effect on it. The daemon's minimum supported API is
 	// higher than that probe's default, so it must be pinned explicitly.
-	systemProperty("api.version", System.getenv("DOCKER_API_VERSION") ?: "1.51")
+	//
+	// 1.44 rather than a higher value: this must stay within what GitHub Actions'
+	// ubuntu-latest runners support, not just this machine's local Docker Engine,
+	// which negotiates much higher (1.55) and made a too-aggressive pin here pass
+	// locally while failing in CI with "no valid Docker environment" on every run.
+	// ledger-core pins the same 1.44 against the same CI runner image.
+	systemProperty("api.version", System.getenv("DOCKER_API_VERSION") ?: "1.44")
 }
